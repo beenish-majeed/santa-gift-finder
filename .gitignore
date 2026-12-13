@@ -3,4 +3,6 @@ dist/
 .env
 .env.local
 .env.*.local
+.firebase/
+firebase-debug.log
 .DS_Store
