@@ -317,7 +317,49 @@ export default function App() {
           <Results recommendations={recommendations} />
         )}
       </section>
+
+      <Catalogue submittedBudget={submittedBudget} />
     </main>
+  );
+}
+
+function Catalogue({ submittedBudget }) {
+  return (
+    <section aria-labelledby="catalogue-heading">
+      <h2 id="catalogue-heading">The Workshop Catalogue</h2>
+      <p>Twenty gifts, each with a clear price and a little personality.</p>
+      <div>
+        {products.map((product) => {
+          const dimmed =
+            submittedBudget !== null &&
+            product.priceUSD > submittedBudget;
+
+          return (
+            <article
+              key={product.id}
+              aria-label={`${product.name}, ${product.category}, $${product.priceUSD}`}
+              className={dimmed ? "catalogue-card dimmed" : "catalogue-card"}
+            >
+              {product.image ? (
+                <img
+                  src={product.image}
+                  alt=""
+                  loading="lazy"
+                  width="640"
+                  height="420"
+                />
+              ) : (
+                <div aria-hidden="true">{product.category}</div>
+              )}
+              <p>{product.category}</p>
+              <h3>{product.name}</h3>
+              <p>{product.description}</p>
+              <p>${product.priceUSD}</p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
