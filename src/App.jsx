@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { filterByBudget, products } from "./products";
+import {
+  firebaseReady,
+  firebaseSetupMessage,
+  generateGiftRecommendations,
+} from "./firebase";
 
 const relationships = [
   "Parent",
@@ -18,6 +23,31 @@ const initialValues = {
   interests: "",
   budgetUSD: "",
 };
+
+const mockRecommendations = {
+  practicalElf: {
+    productId: "gift-01",
+    reasoning: "A useful gift for calm evenings and shared games.",
+  },
+  sentimentalElf: {
+    productId: "gift-07",
+    reasoning: "A thoughtful story can connect with a love of reading.",
+  },
+  choosyElf: {
+    productId: "gift-18",
+    reasoning: "A build-it robot brings a little joyful chaos to the table.",
+    funnyNote: "It may try to take over the workshop.",
+  },
+  santa: {
+    productId: "gift-07",
+    finalDecision: "The story is the best all-around choice for this recipient.",
+  },
+};
+
+const mockMode =
+  import.meta.env.DEV && typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("mock")
+    : null;
 
 function validateField(name, value) {
   const trimmed = typeof value === "string" ? value.trim() : value;
@@ -68,6 +98,11 @@ export default function App() {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [submittedBudget, setSubmittedBudget] = useState(null);
+  const [status, setStatus] = useState("idle");
+  const [recommendations, setRecommendations] = useState(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [lastRecipient, setLastRecipient] = useState(null);
+  const [lastEligibleProducts, setLastEligibleProducts] = useState([]);
 
   const eligibleProducts =
     submittedBudget === null
@@ -109,12 +144,61 @@ export default function App() {
       budgetUSD: Number(values.budgetUSD),
     };
 
+    const eligible = filterByBudget(products, recipient.budgetUSD);
     setSubmittedBudget(recipient.budgetUSD);
-    if (import.meta.env.DEV) console.log("Validated recipient", recipient);
+    runRequest(recipient, eligible);
   }
 
   function errorFor(name) {
     return touched[name] ? errors[name] : "";
+  }
+
+  async function runRequest(recipient, eligible) {
+    setStatus("loading");
+    setRecommendations(null);
+    setErrorMessage("");
+    setLastRecipient(recipient);
+    setLastEligibleProducts(eligible);
+
+    if (mockMode) {
+      if (mockMode === "success") {
+        setRecommendations(mockRecommendations);
+        setStatus("success");
+      } else if (mockMode === "error") {
+        setErrorMessage("Something unexpected happened. Please try again.");
+        setStatus("error");
+      } else {
+        setStatus(mockMode);
+      }
+      return;
+    }
+
+    if (!eligible.length) {
+      setStatus("empty");
+      return;
+    }
+
+    if (!firebaseReady) {
+      setStatus("setup");
+      return;
+    }
+
+    const result = await generateGiftRecommendations(recipient, eligible);
+    if (result.ok) {
+      setRecommendations(result.recommendations);
+      setStatus("success");
+    } else if (result.kind === "noEligible") {
+      setStatus("empty");
+    } else if (result.kind === "setup") {
+      setStatus("setup");
+    } else {
+      setErrorMessage(result.message);
+      setStatus("error");
+    }
+  }
+
+  function retry() {
+    if (lastRecipient) runRequest(lastRecipient, lastEligibleProducts);
   }
 
   return (
@@ -210,6 +294,79 @@ export default function App() {
           <p>{eligibleProducts.length} gifts fit this budget.</p>
         ) : null}
       </section>
+
+      <section aria-labelledby="results-heading" aria-live="polite">
+        <h2 id="results-heading">Gift recommendations</h2>
+        {status === "idle" && (
+          <p>Complete the form to ask the workshop for its picks.</p>
+        )}
+        {status === "loading" && (
+          <p role="status">Santa is checking his list...</p>
+        )}
+        {status === "empty" && (
+          <p>No gifts fit this budget. Try raising it a little.</p>
+        )}
+        {status === "setup" && <p>{firebaseSetupMessage}</p>}
+        {status === "error" && (
+          <div>
+            <p>{errorMessage}</p>
+            <button type="button" onClick={retry}>Try again</button>
+          </div>
+        )}
+        {status === "success" && recommendations && (
+          <Results recommendations={recommendations} />
+        )}
+      </section>
     </main>
+  );
+}
+
+function Results({ recommendations }) {
+  const productById = new Map(products.map((product) => [product.id, product]));
+  const santaProduct = productById.get(recommendations.santa.productId);
+
+  return (
+    <div>
+      <div>
+        <RecommendationCard
+          title="Practical Elf"
+          decision={recommendations.practicalElf}
+          productById={productById}
+        />
+        <RecommendationCard
+          title="Sentimental Elf"
+          decision={recommendations.sentimentalElf}
+          productById={productById}
+        />
+        <RecommendationCard
+          title="Choosy Elf"
+          decision={recommendations.choosyElf}
+          productById={productById}
+        />
+      </div>
+      {santaProduct && (
+        <section aria-labelledby="santa-heading">
+          <h2 id="santa-heading">Santa's Final Decision</h2>
+          <h3>{santaProduct.name}</h3>
+          <p>${santaProduct.priceUSD}</p>
+          <p>{recommendations.santa.finalDecision}</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function RecommendationCard({ title, decision, productById }) {
+  const product = productById.get(decision.productId);
+  if (!product) return null;
+
+  return (
+    <article>
+      <h3>{title}</h3>
+      <h4>{product.name}</h4>
+      <p>${product.priceUSD}</p>
+      <p>{decision.reasoning}</p>
+      {decision.funnyNote && <p>{decision.funnyNote}</p>}
+    </article>
   );
 }
