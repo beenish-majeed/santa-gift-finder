@@ -161,6 +161,10 @@ export const products = [
   },
 ];
 
+export function filterByBudget(catalogue, budgetUSD) {
+  return catalogue.filter((product) => product.priceUSD <= budgetUSD);
+}
+
 if (import.meta.env?.DEV) {
   if (products.length !== 20) {
     console.warn("The gift catalogue must contain exactly 20 products.");
