@@ -32,6 +32,32 @@ body {
   line-height: 1.55;
 }
 
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) max(1rem, calc((100% - 72rem) / 2));
+  border-bottom: 2px solid var(--burgundy);
+  background: var(--ivory);
+}
+
+header a {
+  color: var(--burgundy);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm) var(--space-md);
+}
+
 body,
 button,
 input,
@@ -60,6 +86,11 @@ section {
   border: 1px solid var(--burgundy);
   border-radius: var(--radius);
   background: var(--ivory-soft);
+  scroll-margin-top: 5.5rem;
+}
+
+#top {
+  scroll-margin-top: 5.5rem;
 }
 
 h1,
