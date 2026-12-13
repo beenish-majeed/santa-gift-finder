@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { filterByBudget, products } from "./products";
 import {
   firebaseReady,
@@ -48,6 +48,19 @@ const mockMode =
   import.meta.env.DEV && typeof window !== "undefined"
     ? new URLSearchParams(window.location.search).get("mock")
     : null;
+
+function scrollToSection(id) {
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  target.scrollIntoView({
+    behavior: reducedMotion ? "auto" : "smooth",
+    block: "start",
+  });
+}
 
 function validateField(name, value) {
   const trimmed = typeof value === "string" ? value.trim() : value;
@@ -103,11 +116,19 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [lastRecipient, setLastRecipient] = useState(null);
   const [lastEligibleProducts, setLastEligibleProducts] = useState([]);
+  const hasScrolledToResults = useRef(false);
 
   const eligibleProducts =
     submittedBudget === null
       ? products
       : filterByBudget(products, submittedBudget);
+
+  useEffect(() => {
+    if (status === "success" && !hasScrolledToResults.current) {
+      hasScrolledToResults.current = true;
+      scrollToSection("results");
+    }
+  }, [status]);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -201,9 +222,52 @@ export default function App() {
     if (lastRecipient) runRequest(lastRecipient, lastEligibleProducts);
   }
 
+  function handleSectionLink(event, id) {
+    event.preventDefault();
+    scrollToSection(id);
+  }
+
   return (
-    <main>
-      <section aria-labelledby="recipient-heading">
+    <>
+      <header>
+        <a href="#top" onClick={(event) => handleSectionLink(event, "top")}>
+          Santa's Workshop
+        </a>
+        <nav aria-label="Main navigation">
+          <a
+            href="#catalogue"
+            onClick={(event) => handleSectionLink(event, "catalogue")}
+          >
+            Catalogue
+          </a>
+          <a
+            href="#find-gift"
+            onClick={(event) => handleSectionLink(event, "find-gift")}
+          >
+            Find a Gift
+          </a>
+          <a
+            href="#santa-decision"
+            onClick={(event) => handleSectionLink(event, "santa-decision")}
+          >
+            Santa's Decision
+          </a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section aria-labelledby="hero-heading">
+          <h1 id="hero-heading">A thoughtful gift is waiting.</h1>
+          <p>Tell the workshop who you are shopping for and let the elves help.</p>
+          <button
+            type="button"
+            onClick={() => scrollToSection("find-gift")}
+          >
+            Find My Perfect Gift
+          </button>
+        </section>
+
+        <section id="find-gift" aria-labelledby="recipient-heading">
         <h1 id="recipient-heading">Santa's Workshop</h1>
         <p>Tell us about the person you are shopping for.</p>
 
@@ -295,7 +359,12 @@ export default function App() {
         ) : null}
       </section>
 
-      <section aria-labelledby="results-heading" aria-live="polite">
+      <section
+        id="results"
+        aria-labelledby="results-heading"
+        aria-live="polite"
+      >
+        <span id="santa-decision" aria-hidden="true" />
         <h2 id="results-heading">Gift recommendations</h2>
         {status === "idle" && (
           <p>Complete the form to ask the workshop for its picks.</p>
@@ -318,14 +387,15 @@ export default function App() {
         )}
       </section>
 
-      <Catalogue submittedBudget={submittedBudget} />
-    </main>
+        <Catalogue submittedBudget={submittedBudget} />
+      </main>
+    </>
   );
 }
 
 function Catalogue({ submittedBudget }) {
   return (
-    <section aria-labelledby="catalogue-heading">
+    <section id="catalogue" aria-labelledby="catalogue-heading">
       <h2 id="catalogue-heading">The Workshop Catalogue</h2>
       <p>Twenty gifts, each with a clear price and a little personality.</p>
       <div>
