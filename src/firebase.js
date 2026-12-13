@@ -7,10 +7,11 @@ import {
 } from "firebase/ai";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
 } from "firebase/app-check";
 
 export const MODEL_NAME = "gemini-4-hydrogen";
+export const AI_REQUEST_TIMEOUT_MS = 15000;
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -23,6 +24,8 @@ const firebaseConfig = {
 };
 
 const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+const appCheckDebugToken = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
+
 const missingConfig = [
   ...Object.entries(firebaseConfig)
     .filter(([, value]) => !value)
@@ -42,12 +45,14 @@ let giftModel = null;
 if (firebaseReady) {
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-  if (import.meta.env.DEV && typeof self !== "undefined") {
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  // Local development only: use one fixed debug token so it can be registered once.
+  // Must run before initializeAppCheck.
+  if (import.meta.env.DEV && appCheckDebugToken && typeof self !== "undefined") {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = appCheckDebugToken;
   }
 
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(appCheckSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     isTokenAutoRefreshEnabled: true,
   });
 
@@ -88,8 +93,15 @@ const recommendationSchema = Schema.object({
 
 const errorMessages = {
   noEligible: "No gifts fit this budget. Try raising it a little.",
-  network: "The gift request could not reach the service. Please try again.",
-  appCheck: "The security check failed. Please try again.",
+  appCheck:
+    "We couldn't verify this request securely. Please refresh and try again.",
+  permission:
+    "The gift service is currently unavailable. Please try again later.",
+  model:
+    "Our gift recommendation service is temporarily unavailable.",
+  timeout: "The request took too long. Please try again.",
+  network:
+    "Please check your internet connection and try again.",
   invalid: "The gift response was invalid. Please try again.",
   unknown: "Something unexpected happened. Please try again.",
 };
@@ -146,18 +158,81 @@ function validateResponse(payload, eligibleIds) {
 
 function mapError(error) {
   const code = String(error?.code || "").toLowerCase();
+  const status = String(error?.status || error?.statusCode || "").toLowerCase();
   const message = String(error?.message || "").toLowerCase();
 
-  if (code.includes("app-check") || message.includes("app check")) {
+  console.error("Firebase AI request failed", {
+    name: error?.name,
+    code: error?.code,
+    status: error?.status ?? error?.statusCode,
+    message: error?.message,
+  });
+
+  if (
+    code.includes("app-check") ||
+    code.includes("appcheck") ||
+    message.includes("app check") ||
+    message.includes("appcheck") ||
+    message.includes("attestation") ||
+    message.includes("recaptcha") ||
+    message.includes("token missing") ||
+    message.includes("token rejected") ||
+    message.includes("token is invalid")
+  ) {
     return { ok: false, kind: "appCheck", message: errorMessages.appCheck };
   }
 
   if (
+    code.includes("permission-denied") ||
+    code.includes("permission_denied") ||
+    code.includes("failed-precondition") ||
+    code.includes("api-not-enabled") ||
+    code.includes("api_not_enabled") ||
+    status === "403" ||
+    message.includes("permission denied") ||
+    message.includes("api has not been used") ||
+    message.includes("api is not enabled") ||
+    message.includes("not enabled")
+  ) {
+    return {
+      ok: false,
+      kind: "permission",
+      message: errorMessages.permission,
+    };
+  }
+
+  if (
+    code.includes("not-found") ||
+    code.includes("model-not-found") ||
+    code.includes("invalid-model") ||
+    code === "404" ||
+    status === "404" ||
+    message.includes("model not found") ||
+    message.includes("model does not exist") ||
+    message.includes("unsupported model") ||
+    message.includes("not supported")
+  ) {
+    return { ok: false, kind: "model", message: errorMessages.model };
+  }
+
+  if (
     error?.name === "AbortError" ||
+    code.includes("deadline-exceeded") ||
+    code.includes("timeout") ||
+    message.includes("timed out") ||
+    message.includes("timeout")
+  ) {
+    return { ok: false, kind: "timeout", message: errorMessages.timeout };
+  }
+
+  if (
     code.includes("network") ||
     code.includes("fetch") ||
+    code.includes("offline") ||
     message.includes("network") ||
-    message.includes("fetch")
+    message.includes("fetch") ||
+    message.includes("offline") ||
+    message.includes("failed to fetch")
   ) {
     return { ok: false, kind: "network", message: errorMessages.network };
   }
@@ -207,7 +282,10 @@ export async function generateGiftRecommendations(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(
+    () => controller.abort(),
+    AI_REQUEST_TIMEOUT_MS,
+  );
 
   try {
     const result = await giftModel.generateContent(
@@ -249,7 +327,6 @@ export async function generateGiftRecommendations(
 
     return { ok: true, recommendations };
   } catch (error) {
-    console.error("Firebase AI request failed", error);
     return mapError(error);
   } finally {
     clearTimeout(timer);
