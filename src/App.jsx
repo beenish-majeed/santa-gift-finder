@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { filterByBudget, products } from "./products";
 
 const relationships = [
   "Parent",
@@ -66,6 +67,12 @@ export default function App() {
   const [values, setValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [submittedBudget, setSubmittedBudget] = useState(null);
+
+  const eligibleProducts =
+    submittedBudget === null
+      ? products
+      : filterByBudget(products, submittedBudget);
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -102,6 +109,7 @@ export default function App() {
       budgetUSD: Number(values.budgetUSD),
     };
 
+    setSubmittedBudget(recipient.budgetUSD);
     if (import.meta.env.DEV) console.log("Validated recipient", recipient);
   }
 
@@ -195,6 +203,12 @@ export default function App() {
 
           <button type="submit">Find My Perfect Gift</button>
         </form>
+
+        {submittedBudget !== null && eligibleProducts.length === 0 ? (
+          <p>No gifts fit this budget. Try raising it a little.</p>
+        ) : submittedBudget !== null ? (
+          <p>{eligibleProducts.length} gifts fit this budget.</p>
+        ) : null}
       </section>
     </main>
   );
