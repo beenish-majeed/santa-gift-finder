@@ -77,6 +77,8 @@ textarea:focus-visible,
   outline-offset: 3px;
 }
 
+/* ===== Header ===== */
+
 .site-header {
   position: sticky;
   top: 0;
@@ -125,6 +127,8 @@ main {
   width: 100%;
   overflow: hidden;
 }
+
+/* ===== Hero ===== */
 
 .hero {
   display: grid;
@@ -256,6 +260,8 @@ main {
   text-align: right;
 }
 
+/* ===== Sections ===== */
+
 .intro-section,
 .consultation-section {
   width: min(92%, 70rem);
@@ -285,6 +291,11 @@ main {
   font-size: 1.05rem;
 }
 
+.consultation-section {
+  margin-bottom: 0;
+  padding-bottom: clamp(4rem, 9vw, 8rem);
+}
+
 .catalogue-section {
   width: min(92%, 78rem);
   margin: 0 auto clamp(6rem, 12vw, 10rem);
@@ -296,6 +307,8 @@ main {
   text-align: center;
 }
 
+/* ===== Product catalogue ===== */
+
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -303,6 +316,7 @@ main {
 }
 
 .product-card {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -335,18 +349,14 @@ main {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: transform 220ms ease;
-}
-
-.product-card:hover .product-image img,
-.product-card:focus-visible .product-image img {
-  transform: scale(1.025);
+  transition:
+    transform 320ms ease,
+    box-shadow 320ms ease;
 }
 
 .product-copy {
   display: flex;
   flex-direction: column;
-  min-height: 13rem;
   padding: 1.15rem;
 }
 
@@ -376,10 +386,7 @@ main {
   font-size: 1rem;
 }
 
-.consultation-section {
-  margin-bottom: 0;
-  padding-bottom: clamp(4rem, 9vw, 8rem);
-}
+/* ===== Modal backdrop: blurred, glassy background ===== */
 
 .modal-backdrop {
   position: fixed;
@@ -388,24 +395,26 @@ main {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(121, 11, 19, 0.28);
+  background: rgba(121, 11, 19, 0.22);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
 }
 
-@supports ((backdrop-filter: blur(10px))) {
-  .modal-backdrop {
-    backdrop-filter: blur(5px);
-  }
-}
+/* ===== Modal: evenly rounded on all four corners ===== */
 
 .workshop-modal {
   position: relative;
   width: min(100%, 54rem);
   max-height: calc(100vh - 2rem);
+  overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--burgundy);
   border-radius: var(--radius-lg);
   background: var(--ivory);
+  background-clip: padding-box;
   box-shadow: 0 2rem 5rem rgba(121, 11, 19, 0.28);
+  isolation: isolate;
+  scrollbar-gutter: stable;
   animation: modal-in 220ms ease both;
 }
 
@@ -449,6 +458,8 @@ main {
   margin: 0;
   font-size: 1.05rem;
 }
+
+/* ===== Form ===== */
 
 .form-grid {
   display: grid;
@@ -628,6 +639,8 @@ main {
   font-weight: 800;
 }
 
+/* ===== Loading and state panels ===== */
+
 .loading-state,
 .state-panel {
   display: grid;
@@ -640,7 +653,9 @@ main {
 }
 
 .state-panel p {
-  margin-bottom: 1rem;
+  max-width: 32rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.05rem;
 }
 
 .state-panel button {
@@ -657,31 +672,23 @@ main {
   animation: spinner 850ms linear infinite;
 }
 
-.state-panel p {
-  max-width: 32rem;
-  margin: 0 0 1.25rem;
-  font-size: 1.05rem;
-}
+/* ===== Elf cards: equal height, small equal images ===== */
 
 .elf-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  align-items: stretch;
 }
 
 .recommendation-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   padding: 1rem;
   border: 1px solid var(--line);
   background: var(--ivory-soft);
-}
-
-.recommendation-card img,
-.santa-final img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  margin-bottom: 1rem;
-  object-fit: contain;
-  background: var(--ivory-deep);
 }
 
 .recommendation-card h3 {
@@ -701,6 +708,64 @@ main {
   font-style: italic;
 }
 
+/* Image sizing for elf and Santa cards */
+.recommendation-card img,
+.recommendation-card [class*="fallback"],
+.recommendation-card [class*="placeholder"],
+.recommendation-card [class*="image"],
+.santa-final img,
+.santa-final [class*="fallback"],
+.santa-final [class*="placeholder"],
+.santa-final [class*="image"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 10.5rem;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin: 0 0 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--ivory-deep);
+  transition:
+    transform 320ms ease,
+    box-shadow 320ms ease;
+}
+
+/* Hover on elf and Santa images: tilt, red edge, wobble */
+.recommendation-card:hover img,
+.santa-final:hover img,
+.product-card:hover .product-image img {
+  transform: perspective(700px) rotateX(3deg) rotateY(-4deg) scale(1.03);
+  box-shadow:
+    inset 0 0 0 2px rgba(121, 11, 19, 0.55),
+    inset 0 0 28px rgba(121, 11, 19, 0.35),
+    0 0.9rem 1.8rem rgba(121, 11, 19, 0.22);
+  animation: image-wobble 600ms ease-in-out 1;
+}
+
+/* Soft red wash over a hovered card (does not block clicks) */
+.recommendation-card::after,
+.product-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(121, 11, 19, 0.12) 0%,
+    rgba(121, 11, 19, 0) 60%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.recommendation-card:hover::after,
+.product-card:hover::after {
+  opacity: 1;
+}
+
+/* ===== Santa's final decision ===== */
+
 .santa-final {
   margin-top: 1.25rem;
   padding: clamp(1.5rem, 5vw, 3.5rem);
@@ -717,8 +782,12 @@ main {
   line-height: 1;
 }
 
-.santa-final img {
-  max-width: 34rem;
+.santa-final img,
+.santa-final [class*="fallback"],
+.santa-final [class*="placeholder"],
+.santa-final [class*="image"] {
+  max-width: 14rem;
+  max-height: 11rem;
   margin: 0 auto 1.25rem;
 }
 
@@ -731,6 +800,60 @@ main {
   display: block;
   margin: 1.5rem auto 0;
 }
+
+/* ===== Christmas note ===== */
+
+.christmas-note {
+  margin: 0.9rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
+/* ===== Site-wide burgundy cursor glow ===== */
+
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(121, 11, 19, 0.3) 0%,
+    rgba(121, 11, 19, 0.14) 35%,
+    rgba(121, 11, 19, 0) 70%
+  );
+  filter: blur(6px);
+  mix-blend-mode: multiply;
+  will-change: transform;
+  transition:
+    opacity 300ms ease,
+    width 180ms ease,
+    height 180ms ease;
+}
+
+.has-cursor-glow .cursor-glow {
+  opacity: 1;
+}
+
+.cursor-glow.is-pressed {
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(
+    circle,
+    rgba(121, 11, 19, 0.45) 0%,
+    rgba(121, 11, 19, 0.2) 40%,
+    rgba(121, 11, 19, 0) 70%
+  );
+}
+
+/* ===== Keyframes ===== */
 
 @keyframes fade-in {
   from {
@@ -760,6 +883,24 @@ main {
   }
 }
 
+@keyframes image-wobble {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -2px 0;
+  }
+  50% {
+    translate: 2px 0;
+  }
+  75% {
+    translate: -1px 0;
+  }
+}
+
+/* ===== Responsive: tablet ===== */
+
 @media (max-width: 899px) {
   .hero {
     grid-template-columns: 1fr;
@@ -782,6 +923,8 @@ main {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Responsive: mobile ===== */
 
 @media (max-width: 767px) {
   .site-header {
@@ -883,6 +1026,8 @@ main {
   }
 }
 
+/* ===== Reduced motion and touch devices ===== */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -893,5 +1038,22 @@ main {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+
+  .recommendation-card:hover img,
+  .santa-final:hover img,
+  .product-card:hover .product-image img {
+    animation: none;
+    transform: none;
+  }
+
+  .cursor-glow {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .cursor-glow {
+    display: none;
   }
 }
