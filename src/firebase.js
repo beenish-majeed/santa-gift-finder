@@ -7,7 +7,7 @@ import {
 } from "firebase/ai";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
 } from "firebase/app-check";
 
 export const MODEL_NAME = "gemini-4-hydrogen";
@@ -24,6 +24,8 @@ const firebaseConfig = {
 };
 
 const appCheckSiteKey = import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY;
+const appCheckDebugToken = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
+
 const missingConfig = [
   ...Object.entries(firebaseConfig)
     .filter(([, value]) => !value)
@@ -43,12 +45,14 @@ let giftModel = null;
 if (firebaseReady) {
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-  if (import.meta.env.DEV && typeof self !== "undefined") {
-    self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  // Local development only: use one fixed debug token so it can be registered once.
+  // Must run before initializeAppCheck.
+  if (import.meta.env.DEV && appCheckDebugToken && typeof self !== "undefined") {
+    self.FIREBASE_APPCHECK_DEBUG_TOKEN = appCheckDebugToken;
   }
 
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(appCheckSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(appCheckSiteKey),
     isTokenAutoRefreshEnabled: true,
   });
 
