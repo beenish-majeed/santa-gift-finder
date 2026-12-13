@@ -99,6 +99,7 @@ const errorMessages = {
     "The gift service is currently unavailable. Please try again later.",
   model:
     "Our gift recommendation service is temporarily unavailable.",
+  quota: "Santa is very busy right now. Please wait a minute and try again.",
   timeout: "The request took too long. Please try again.",
   network:
     "Please check your internet connection and try again.",
@@ -180,6 +181,17 @@ function mapError(error) {
     message.includes("token is invalid")
   ) {
     return { ok: false, kind: "appCheck", message: errorMessages.appCheck };
+  }
+
+  if (
+    status === "429" ||
+    code.includes("resource-exhausted") ||
+    code.includes("quota") ||
+    message.includes("429") ||
+    message.includes("quota") ||
+    message.includes("too many requests")
+  ) {
+    return { ok: false, kind: "quota", message: errorMessages.quota };
   }
 
   if (
