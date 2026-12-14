@@ -29,27 +29,16 @@ Santa's Workshop is an AI gift finder. Describe the person you are shopping for,
 ## How It Works
 
 ```mermaid
-flowchart TD
-    U["Recipient details"] --> UI["React app"]
-    UI --> F{"Validate input"}
-    F -->|invalid| E["Field messages"]
-    F -->|valid| B["Filter catalogue by budget"]
-    B -->|no gifts fit| N["No-match message"]
-    B -->|gifts found| AI["Gemini via Firebase AI Logic<br/>one request"]
-    AC["App Check"] -.-> AI
-    AI --> V{"Validate response"}
-    V -->|unknown product or bad JSON| X["Error message"]
-    V -->|valid| R["Three elves and Santa"]
+flowchart LR
+    A([Enter recipient]) --> B[Check budget]
+    B --> C[Ask Gemini once]
+    C --> D[Validate answer]
+    D --> E([Show 3 elves + Santa])
 
-    classDef brand fill:#FFF0DC,stroke:#790B13,stroke-width:2px,color:#790B13;
-    classDef gate fill:#790B13,stroke:#790B13,color:#FFF0DC,font-weight:bold;
-    classDef alert fill:#FFF0DC,stroke:#790B13,stroke-width:2px,stroke-dasharray:4 3,color:#790B13;
-
-    class U,UI,B,AI,R brand;
-    class F,V gate;
-    class E,N,X,AC alert;
-
-    linkStyle default stroke:#790B13,stroke-width:1.5px;
+    classDef step fill:#FFF0DC,stroke:#790B13,stroke-width:1.5px,color:#790B13;
+    classDef finish fill:#790B13,stroke:#790B13,color:#FFF0DC;
+    class A,B,C,D step;
+    class E finish;
 ```
 
 ## Getting Started
