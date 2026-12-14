@@ -30,21 +30,21 @@ Santa's Workshop is an AI gift finder. Describe the person you are shopping for,
 
 ```mermaid
 flowchart TD
-    A(["Enter recipient"]) --> B["Check budget"]
-    B --> C["Ask Gemini once"]
-    C --> D["Validate answer"]
-    D --> E["Generate three elf answers"]
+    A(["Enter<br/>recipient"]) --> B["Check<br/>budget"]
+    B --> C["Ask Gemini<br/>once"]
+    C --> D["Validate<br/>answer"]
+    D --> E["Generate<br/>three elves"]
 
-    E --> F["Practical elf"]
-    E --> G["Sentimental elf"]
-    E --> H["Choosy elf"]
+    E --> F["Practical<br/>elf"]
+    E --> G["Sentimental<br/>elf"]
+    E --> H["Choosy<br/>elf"]
 
-    F --> I["Santa reviews all three"]
+    F --> I["Santa<br/>reviews all"]
     G --> I
     H --> I
 
-    I --> J["Santa selects the best"]
-    J --> K(["Final gift shown"])
+    I --> J["Santa<br/>selects best"]
+    J --> K(["Final gift<br/>shown"])
 
     classDef step fill:#FFF8E7,stroke:#790B13,stroke-width:2px,color:#790B13;
     classDef finish fill:#790B13,stroke:#790B13,stroke-width:2px,color:#FFF8E7;
