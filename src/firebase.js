@@ -10,8 +10,8 @@ import {
   ReCaptchaEnterpriseProvider,
 } from "firebase/app-check";
 
-export const MODEL_NAME = "gemini-3.8-flash";
-export const AI_REQUEST_TIMEOUT_MS = 80000;
+export const MODEL_NAME = "gemini-4-hydrogen";
+export const AI_REQUEST_TIMEOUT_MS = 30000;
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
