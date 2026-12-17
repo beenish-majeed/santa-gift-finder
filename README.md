@@ -80,8 +80,6 @@ Set these variables in `.env.local`:
 
 Optional, for local development only: `VITE_APPCHECK_DEBUG_TOKEN`.
 
-> Never commit `.env.local`. Only the reCAPTCHA **site** key belongs in the project.
-
 ## Security
 
 - The Gemini API key is never shipped in frontend code. Requests go through Firebase AI Logic.
