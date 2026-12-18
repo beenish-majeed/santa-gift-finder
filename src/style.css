@@ -1074,3 +1074,486 @@ main {
     display: none;
   }
 }
+/* ===== Mobile: same layout and design as laptop, scaled for phones ===== */
+@media (max-width: 767px) {
+  /* Header: one row, same as laptop */
+  .site-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .site-header .brand {
+    font-size: 1rem;
+  }
+
+  .site-header nav {
+    width: auto;
+    gap: 0.7rem;
+  }
+
+  .site-header nav a,
+  .site-header nav button {
+    font-size: 0.72rem;
+  }
+
+  /* Hero: copy on top, gallery below, same styling */
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    width: calc(100% - 2rem);
+    min-height: 0;
+    padding: 2.25rem 0 2.5rem;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: 0.66rem;
+  }
+
+  .hero h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
+    line-height: 0.96;
+  }
+
+  .hero-lead {
+    max-width: none;
+    margin-bottom: 1.4rem;
+    font-size: 1rem;
+  }
+
+  .hero-copy > button {
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .hero-note {
+    font-size: 0.75rem;
+  }
+
+  /* Gallery: same arrangement as laptop (one large, two small) */
+  .hero-gallery {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.6rem;
+  }
+
+  .hero-feature {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .hero-small-one {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hero-small-two {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .hero-gallery figcaption {
+    font-size: 0.6rem;
+    padding: 0.35rem 0.45rem;
+  }
+
+  /* Sections: tighter spacing, same look */
+  .intro-section,
+  .consultation-section {
+    width: min(92%, 70rem);
+    margin: 2.5rem auto;
+    padding: 2rem 0;
+  }
+
+  .intro-section h2,
+  .consultation-section h2,
+  .section-heading h2 {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .intro-section > p:last-child,
+  .consultation-section > p:last-child,
+  .section-heading > p:last-child {
+    font-size: 0.95rem;
+  }
+
+  .catalogue-section {
+    width: min(94%, 78rem);
+    margin: 0 auto 3rem;
+  }
+
+  .section-heading {
+    margin: 0 auto 1.75rem;
+  }
+
+  /* Product catalogue: two columns, like laptop's grid, scaled down */
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+
+  .product-copy {
+    min-height: 0;
+    padding: 0.7rem;
+  }
+
+  .product-category {
+    font-size: 0.58rem;
+  }
+
+  .product-copy h3 {
+    font-size: 0.95rem;
+  }
+
+  .product-copy > p:nth-child(3) {
+    font-size: 0.78rem;
+  }
+
+  .product-copy strong {
+    font-size: 0.85rem;
+  }
+
+  /* Modal: same centered card as laptop */
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .workshop-modal {
+    width: min(100%, 54rem);
+    min-height: 0;
+    max-height: calc(100vh - 1.5rem);
+    border: 1px solid var(--burgundy);
+    border-radius: var(--radius-lg);
+  }
+
+  .modal-close {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.1rem;
+  }
+
+  .workshop-form-view,
+  .workshop-results {
+    padding: 1.25rem;
+  }
+
+  .workshop-modal-header {
+    margin-bottom: 1.25rem;
+    padding-top: 0;
+    padding-right: 2.5rem;
+  }
+
+  .workshop-modal-header h2 {
+    font-size: clamp(1.9rem, 9vw, 2.6rem);
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+
+  .form-field {
+    margin-bottom: 0.9rem;
+  }
+
+  .choice-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+
+  .choice-card {
+    min-height: 5.5rem;
+    padding: 0.7rem;
+  }
+
+  .choice-card strong {
+    font-size: 1rem;
+  }
+
+  .form-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .form-actions button {
+    width: auto;
+  }
+
+  /* Elf cards: three across, same as laptop, smaller type */
+  .elf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .recommendation-card {
+    padding: 0.6rem;
+  }
+
+  .recommendation-card h3 {
+    font-size: 0.95rem;
+  }
+
+  .recommendation-card img,
+  .recommendation-card [class*="fallback"],
+  .recommendation-card [class*="placeholder"],
+  .recommendation-card [class*="image"] {
+    max-height: 6.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .funny-note {
+    font-size: 0.75rem;
+  }
+
+  /* Santa: same panel, scaled */
+  .santa-final {
+    margin-top: 1rem;
+    padding: 1.25rem 1rem;
+  }
+
+  .santa-final h2 {
+    font-size: clamp(1.8rem, 8vw, 2.4rem);
+  }
+
+  .santa-final img,
+  .santa-final [class*="fallback"],
+  .santa-final [class*="placeholder"],
+  .santa-final [class*="image"] {
+    max-width: 9rem;
+    max-height: 7rem;
+  }
+}
+
+/* ===== Mobile size fix: shorter hero text, tighter spacing (under 768px) ===== */
+@media (max-width: 767px) {
+  .hero {
+    width: calc(100% - 1.5rem);
+    gap: 1.25rem;
+    min-height: 0;
+    padding: 1.5rem 0 1.75rem;
+  }
+
+  .hero-copy {
+    max-width: none;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.6rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+  }
+
+  .hero h1 {
+    margin-bottom: 0.8rem;
+    font-size: clamp(2.2rem, 10.5vw, 2.9rem);
+    line-height: 1;
+  }
+
+  /* Keep the lead to about three lines so the hero reads faster */
+  .hero-lead {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: none;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .hero-copy > button {
+    min-height: 2.8rem;
+    padding: 0.65rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  /* The small note under the button repeats the lead, so hide it on phones */
+  .hero-note {
+    display: none;
+  }
+
+  /* Gallery: same arrangement as laptop, sized for a phone */
+  .hero-gallery {
+    min-height: 0;
+    aspect-ratio: 1 / 1;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .hero-gallery figure {
+    min-height: 0;
+  }
+
+  .hero-gallery figcaption {
+    right: 0.4rem;
+    bottom: 0.4rem;
+    left: 0.4rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.55rem;
+  }
+
+  /* Sections: less vertical space above and below */
+  .intro-section,
+  .consultation-section {
+    margin: 2rem auto;
+    padding: 1.6rem 0;
+  }
+
+  .catalogue-section {
+    margin: 0 auto 2.25rem;
+  }
+
+  .section-heading {
+    margin: 0 auto 1.25rem;
+  }
+
+  .intro-section h2,
+  .consultation-section h2,
+  .section-heading h2 {
+    font-size: clamp(1.7rem, 8.5vw, 2.2rem);
+  }
+
+  .intro-section > p:last-child,
+  .consultation-section > p:last-child,
+  .section-heading > p:last-child {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+/* Very small phones (under 380px): one more step down */
+@media (max-width: 379px) {
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .hero-lead {
+    font-size: 0.86rem;
+  }
+}
+
+/* ===== Mobile hero: text left, pictures right, with breathing room ===== */
+@media (max-width: 767px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+    width: calc(100% - 1.5rem);
+    min-height: 0;
+    padding: 3rem 0 2.25rem;
+  }
+
+  .hero-copy {
+    min-width: 0;
+    max-width: none;
+  }
+
+  /* Space above the heading, and below the label */
+  .eyebrow {
+    margin: 0.75rem 0 1rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+  }
+
+  .hero h1 {
+    margin: 0 0 1.1rem;
+    font-size: clamp(1.7rem, 8vw, 2.3rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .hero-lead {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    -webkit-line-clamp: 4;
+  }
+
+  .hero-copy > button {
+    min-height: 2.3rem;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .hero-note {
+    display: none;
+  }
+
+  /* Pictures stacked on the right, same three-picture arrangement */
+  .hero-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+    min-height: 0;
+    gap: 0.4rem;
+    padding: 0.4rem;
+  }
+
+  .hero-feature,
+  .hero-small-one,
+  .hero-small-two {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .hero-gallery figure {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .hero-feature figure,
+  .hero-feature {
+    aspect-ratio: 4 / 5;
+  }
+
+  .hero-gallery figcaption {
+    right: 0.25rem;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    padding: 0.2rem 0.3rem;
+    font-size: 0.45rem;
+  }
+
+  /* Space before and after every section */
+  .intro-section,
+  .consultation-section {
+    width: calc(100% - 2.5rem);
+    margin: 3.25rem auto;
+    padding: 2.5rem 0;
+  }
+
+  .intro-section h2,
+  .consultation-section h2,
+  .section-heading h2 {
+    margin: 0 auto 1.25rem;
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+  }
+
+  .intro-section > p:last-child,
+  .consultation-section > p:last-child,
+  .section-heading > p:last-child {
+    margin: 0 auto 1.25rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .section-heading {
+    margin: 0 auto 2rem;
+    padding-top: 1rem;
+  }
+
+  .catalogue-section {
+    margin: 0 auto 3rem;
+  }
+}
