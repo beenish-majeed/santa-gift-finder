@@ -1745,3 +1745,42 @@ main {
     align-items: center;
   }
 }
+/* ===== Hero note line: show it on desktop and mobile, same style ===== */
+.hero-note {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.3rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--burgundy);
+}
+
+@media (max-width: 767px) {
+  .hero-note {
+    display: flex;
+    margin: 1rem 0 0;
+    font-size: 0.75rem;
+  }
+}
+/* ===== Hero note: keep "20 curated gifts" and "1 recommendation" on one line ===== */
+.hero-note {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  white-space: nowrap;
+  gap: 0.55rem;
+}
+
+.hero-note > * {
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .hero-note {
+    display: flex;
+    font-size: 0.68rem;
+    gap: 0.4rem;
+    letter-spacing: 0;
+  }
+}
