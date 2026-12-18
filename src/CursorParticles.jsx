@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 
 const COLORS = ["121, 11, 19", "154, 58, 66", "84, 7, 12"];
+// How long after the last touch the trail keeps running (covers momentum scrolling)
+const TOUCH_TRAIL_MS = 1500;
 
 export default function CursorParticles() {
   const canvasRef = useRef(null);
@@ -15,10 +17,10 @@ export default function CursorParticles() {
     if (reducedMotion) return undefined;
 
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    // Fewer particles on phones keeps scrolling smooth
-    const MAX_PARTICLES = isTouch ? 1200 : 3000;
-    // Phones get a few more particles per move so the trail is visible
+    const MAX_PARTICLES = isTouch ? 2000 : 3000;
     const PER_MOVE = isTouch ? 3 : 6;
+    // Dots per frame while a finger is down or the page is still scrolling
+    const PER_FRAME_TOUCH = 6;
 
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -52,14 +54,19 @@ export default function CursorParticles() {
     let lastY = null;
     let frame = 0;
 
+    // Touch state, used to keep dots flowing while the page scrolls
+    let touchX = 0;
+    let touchY = 0;
+    let lastTouchAt = -Infinity;
+
     const spawn = (x, y) => {
       const p = particles[nextIndex];
       nextIndex = (nextIndex + 1) % MAX_PARTICLES;
 
       const angle = Math.random() * Math.PI * 2;
       const speed = Math.random() * 0.9 + 0.2;
-      p.x = x + (Math.random() - 0.5) * 6;
-      p.y = y + (Math.random() - 0.5) * 6;
+      p.x = x + (Math.random() - 0.5) * 8;
+      p.y = y + (Math.random() - 0.5) * 8;
       p.vx = Math.cos(angle) * speed;
       p.vy = Math.sin(angle) * speed;
       p.maxLife = 45 + Math.random() * 45;
@@ -69,7 +76,7 @@ export default function CursorParticles() {
       p.active = true;
     };
 
-    // Shared by mouse, pen, and touch input
+    // Mouse and pen: fill the gap between two pointer positions
     const trailTo = (x, y) => {
       if (lastX === null) {
         lastX = x;
@@ -85,20 +92,46 @@ export default function CursorParticles() {
       lastY = y;
     };
 
-    const onPointerMove = (event) => trailTo(event.clientX, event.clientY);
-
-    // Touch: follow the finger while it drags, including while scrolling
-    const onTouchMove = (event) => {
-      const touch = event.touches[0];
-      if (touch) trailTo(touch.clientX, touch.clientY);
+    const onPointerMove = (event) => {
+      // Touch is handled by the touch listeners below
+      if (event.pointerType === "touch") return;
+      trailTo(event.clientX, event.clientY);
     };
 
-    const onTouchEnd = () => {
-      lastX = null;
-      lastY = null;
+    const setTouchPoint = (touch) => {
+      touchX = touch.clientX;
+      touchY = touch.clientY;
+      lastTouchAt = performance.now();
+    };
+
+    const onTouchStart = (event) => {
+      const touch = event.touches[0];
+      if (touch) setTouchPoint(touch);
+    };
+
+    const onTouchMove = (event) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      setTouchPoint(touch);
+      trailTo(touch.clientX, touch.clientY);
+    };
+
+    // Keep the scroll trail going when the page scrolls, even if touchmove is sparse
+    const onScroll = () => {
+      if (performance.now() - lastTouchAt > TOUCH_TRAIL_MS) return;
+      for (let i = 0; i < PER_FRAME_TOUCH; i += 1) {
+        spawn(touchX, touchY);
+      }
     };
 
     const tick = () => {
+      // While the finger is down or the page is still moving, keep emitting dots
+      if (isTouch && performance.now() - lastTouchAt < TOUCH_TRAIL_MS) {
+        for (let i = 0; i < PER_FRAME_TOUCH; i += 1) {
+          spawn(touchX, touchY);
+        }
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
@@ -128,16 +161,18 @@ export default function CursorParticles() {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resize);
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
-      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
   }, []);
