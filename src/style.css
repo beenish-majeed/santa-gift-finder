@@ -1557,3 +1557,53 @@ main {
     margin: 0 auto 3rem;
   }
 }
+
+/* ===== Mobile gallery: same desktop arrangement (large left, two small right) ===== */
+@media (max-width: 767px) {
+  .hero-gallery {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    aspect-ratio: 4 / 5;
+    min-height: 0;
+    gap: 0.35rem;
+    padding: 0.35rem;
+  }
+
+  .hero-feature {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    aspect-ratio: auto;
+  }
+
+  .hero-small-one {
+    grid-column: 2;
+    grid-row: 1;
+    aspect-ratio: auto;
+  }
+
+  .hero-small-two {
+    grid-column: 2;
+    grid-row: 2;
+    aspect-ratio: auto;
+  }
+
+  .hero-gallery figure {
+    aspect-ratio: auto;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .hero-gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .hero-gallery figcaption {
+    right: 0.2rem;
+    bottom: 0.2rem;
+    left: 0.2rem;
+    padding: 0.15rem 0.25rem;
+    font-size: 0.42rem;
+  }
+}
