@@ -1607,3 +1607,141 @@ main {
     font-size: 0.42rem;
   }
 }
+/* ===== Mobile header: one line, like desktop ===== */
+@media (max-width: 767px) {
+  .site-header {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .site-header .brand {
+    white-space: nowrap;
+    font-size: 0.95rem;
+  }
+
+  .site-header nav {
+    width: auto;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0.6rem;
+  }
+
+  .site-header nav a,
+  .site-header nav button {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+}
+
+/* ===== Mobile end section: smaller button, no extra line ===== */
+@media (max-width: 767px) {
+  .consultation-section {
+    border-bottom: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  .consultation-section > button {
+    min-height: 2.3rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    box-shadow: none;
+  }
+}
+
+/* ===== Header spacing: brand left, links right, with clear space between ===== */
+.site-header {
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.site-header nav {
+  margin-left: auto;
+  gap: 1.25rem;
+}
+
+.site-header .brand {
+  flex-shrink: 0;
+  margin-right: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .site-header nav {
+    gap: 0.75rem;
+  }
+
+  .site-header nav a,
+  .site-header nav button {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+}
+
+/* ===== Header: brand left, links right, forced with a grid ===== */
+.site-header {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1.5rem;
+}
+
+.site-header .brand {
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.site-header nav {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  width: auto;
+  gap: 1.25rem;
+}
+
+@media (max-width: 767px) {
+  .site-header {
+    grid-template-columns: auto auto;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .site-header .brand {
+    font-size: 0.95rem;
+  }
+
+  .site-header nav {
+    gap: 0.7rem;
+  }
+
+  .site-header nav a,
+  .site-header nav button {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .site-header .brand {
+    display: block;
+    max-width: 6.5rem;
+    white-space: normal;
+    font-size: 1rem;
+    line-height: 1.15;
+    word-spacing: 0;
+  }
+
+  .site-header {
+    align-items: center;
+  }
+}
