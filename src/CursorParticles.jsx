@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 
 const COLORS = ["121, 11, 19", "154, 58, 66", "84, 7, 12"];
-// How long after the last touch the trail keeps running (covers momentum scrolling)
-const TOUCH_TRAIL_MS = 1500;
 
 export default function CursorParticles() {
   const canvasRef = useRef(null);
@@ -17,10 +15,10 @@ export default function CursorParticles() {
     if (reducedMotion) return undefined;
 
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    const MAX_PARTICLES = isTouch ? 2000 : 3000;
+    const MAX_PARTICLES = isTouch ? 1500 : 3000;
     const PER_MOVE = isTouch ? 3 : 6;
-    // Dots per frame while a finger is down or the page is still scrolling
-    const PER_FRAME_TOUCH = 6;
+    // Dots added per scroll event while a finger is on the screen
+    const PER_SCROLL = 2;
 
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -54,10 +52,10 @@ export default function CursorParticles() {
     let lastY = null;
     let frame = 0;
 
-    // Touch state, used to keep dots flowing while the page scrolls
+    // True only while a finger is touching the screen
+    let fingerDown = false;
     let touchX = 0;
     let touchY = 0;
-    let lastTouchAt = -Infinity;
 
     const spawn = (x, y) => {
       const p = particles[nextIndex];
@@ -69,14 +67,14 @@ export default function CursorParticles() {
       p.y = y + (Math.random() - 0.5) * 8;
       p.vx = Math.cos(angle) * speed;
       p.vy = Math.sin(angle) * speed;
-      p.maxLife = 45 + Math.random() * 45;
+      p.maxLife = 40 + Math.random() * 30;
       p.life = p.maxLife;
       p.size = Math.random() * 2.2 + 0.7;
       p.color = COLORS[Math.floor(Math.random() * COLORS.length)];
       p.active = true;
     };
 
-    // Mouse and pen: fill the gap between two pointer positions
+    // Mouse and pen: fill the gap between two positions so the trail is continuous
     const trailTo = (x, y) => {
       if (lastX === null) {
         lastX = x;
@@ -98,40 +96,43 @@ export default function CursorParticles() {
       trailTo(event.clientX, event.clientY);
     };
 
-    const setTouchPoint = (touch) => {
-      touchX = touch.clientX;
-      touchY = touch.clientY;
-      lastTouchAt = performance.now();
-    };
-
     const onTouchStart = (event) => {
       const touch = event.touches[0];
-      if (touch) setTouchPoint(touch);
+      if (!touch) return;
+      fingerDown = true;
+      touchX = touch.clientX;
+      touchY = touch.clientY;
+      lastX = null;
+      lastY = null;
     };
 
     const onTouchMove = (event) => {
       const touch = event.touches[0];
       if (!touch) return;
-      setTouchPoint(touch);
+      touchX = touch.clientX;
+      touchY = touch.clientY;
       trailTo(touch.clientX, touch.clientY);
     };
 
-    // Keep the scroll trail going when the page scrolls, even if touchmove is sparse
+    const onTouchEnd = (event) => {
+      // Stop as soon as no finger remains on the screen
+      if (event.touches.length === 0) {
+        fingerDown = false;
+        lastX = null;
+        lastY = null;
+      }
+    };
+
+    // Scrolling moves the page under a finger that is still down,
+    // so add a few dots at the finger's position while it lasts
     const onScroll = () => {
-      if (performance.now() - lastTouchAt > TOUCH_TRAIL_MS) return;
-      for (let i = 0; i < PER_FRAME_TOUCH; i += 1) {
+      if (!fingerDown) return;
+      for (let i = 0; i < PER_SCROLL; i += 1) {
         spawn(touchX, touchY);
       }
     };
 
     const tick = () => {
-      // While the finger is down or the page is still moving, keep emitting dots
-      if (isTouch && performance.now() - lastTouchAt < TOUCH_TRAIL_MS) {
-        for (let i = 0; i < PER_FRAME_TOUCH; i += 1) {
-          spawn(touchX, touchY);
-        }
-      }
-
       ctx.clearRect(0, 0, width, height);
 
       for (const p of particles) {
@@ -145,8 +146,8 @@ export default function CursorParticles() {
 
         p.x += p.vx;
         p.y += p.vy;
-        p.vx *= 0.97;
-        p.vy *= 0.97;
+        p.vx *= 0.96;
+        p.vy *= 0.96;
 
         const fade = p.life / p.maxLife;
         ctx.globalAlpha = fade * 0.85;
@@ -163,6 +164,8 @@ export default function CursorParticles() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resize);
     frame = requestAnimationFrame(tick);
@@ -172,6 +175,8 @@ export default function CursorParticles() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resize);
     };
