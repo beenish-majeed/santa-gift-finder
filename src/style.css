@@ -1058,7 +1058,7 @@ main {
   }
 }
 
-/* ===== Burgundy particle trail, site-wide ===== */
+/* ===== Burgundy particle trail, site-wide (desktop and touch) ===== */
 .cursor-particles {
   position: fixed;
   top: 0;
@@ -1069,11 +1069,12 @@ main {
   pointer-events: none;
 }
 
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .cursor-particles {
     display: none;
   }
 }
+
 /* ===== Mobile: same layout and design as laptop, scaled for phones ===== */
 @media (max-width: 767px) {
   /* Header: one row, same as laptop */
@@ -1607,6 +1608,7 @@ main {
     font-size: 0.42rem;
   }
 }
+
 /* ===== Mobile header: one line, like desktop ===== */
 @media (max-width: 767px) {
   .site-header {
@@ -1745,6 +1747,7 @@ main {
     align-items: center;
   }
 }
+
 /* ===== Hero note line: show it on desktop and mobile, same style ===== */
 .hero-note {
   display: flex;
@@ -1763,6 +1766,7 @@ main {
     font-size: 0.75rem;
   }
 }
+
 /* ===== Hero note: keep "20 curated gifts" and "1 recommendation" on one line ===== */
 .hero-note {
   display: flex;
@@ -1782,5 +1786,18 @@ main {
     font-size: 0.68rem;
     gap: 0.4rem;
     letter-spacing: 0;
+  }
+}
+
+/* ===== Mobile hover and tap states: match desktop ===== */
+@media (max-width: 767px) {
+  /* Primary buttons: burgundy, turn ivory on hover/tap, like desktop */
+  .hero-copy > button:hover,
+  .hero-copy > button:active,
+  .consultation-section > button:hover,
+  .consultation-section > button:active {
+    background: var(--ivory);
+    color: var(--burgundy);
+    transform: translateY(-2px);
   }
 }

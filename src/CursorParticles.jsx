@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
 
-const MAX_PARTICLES = 3000;
-// Burgundy shades only, as RGB values
 const COLORS = ["121, 11, 19", "154, 58, 66", "84, 7, 12"];
 
 export default function CursorParticles() {
@@ -14,8 +12,13 @@ export default function CursorParticles() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const finePointer = window.matchMedia("(pointer: fine)").matches;
-    if (reducedMotion || !finePointer) return undefined;
+    if (reducedMotion) return undefined;
+
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    // Fewer particles on phones keeps scrolling smooth
+    const MAX_PARTICLES = isTouch ? 1200 : 3000;
+    // Phones get a few more particles per move so the trail is visible
+    const PER_MOVE = isTouch ? 3 : 6;
 
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -33,7 +36,6 @@ export default function CursorParticles() {
     };
     resize();
 
-    // Fixed pool of particles, reused in a loop so memory never grows
     const particles = Array.from({ length: MAX_PARTICLES }, () => ({
       x: 0,
       y: 0,
@@ -67,22 +69,33 @@ export default function CursorParticles() {
       p.active = true;
     };
 
-    const onMove = (event) => {
-      const x = event.clientX;
-      const y = event.clientY;
+    // Shared by mouse, pen, and touch input
+    const trailTo = (x, y) => {
       if (lastX === null) {
         lastX = x;
         lastY = y;
       }
-      // Fill gaps between fast mouse moves so the trail stays continuous
       const distance = Math.hypot(x - lastX, y - lastY);
-      const count = Math.min(6, Math.ceil(distance / 4) + 1);
+      const count = Math.min(PER_MOVE, Math.ceil(distance / 4) + 1);
       for (let i = 0; i < count; i += 1) {
         const t = count === 1 ? 1 : i / (count - 1);
         spawn(lastX + (x - lastX) * t, lastY + (y - lastY) * t);
       }
       lastX = x;
       lastY = y;
+    };
+
+    const onPointerMove = (event) => trailTo(event.clientX, event.clientY);
+
+    // Touch: follow the finger while it drags, including while scrolling
+    const onTouchMove = (event) => {
+      const touch = event.touches[0];
+      if (touch) trailTo(touch.clientX, touch.clientY);
+    };
+
+    const onTouchEnd = () => {
+      lastX = null;
+      lastY = null;
     };
 
     const tick = () => {
@@ -114,13 +127,17 @@ export default function CursorParticles() {
       frame = requestAnimationFrame(tick);
     };
 
-    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("resize", resize);
     frame = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("resize", resize);
     };
   }, []);
